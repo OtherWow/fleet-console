@@ -1,0 +1,22 @@
+# 敏感与运行时数据
+backend/data/
+backend/.env
+*.db
+secret.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+*.local
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

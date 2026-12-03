@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 站点图标：总览页光球的简化版。深色底、银色线框球、香槟金内核，一个绿色节点表示"在线" -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262727"/>
+      <stop offset="1" stop-color="#0d0e0e"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a5a6a1"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#e6cf98" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#e6cf98" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset="0.55" stop-color="#e6cf98"/>
+      <stop offset="1" stop-color="#b9995a"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#ecece9" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="32" cy="32" r="20" fill="url(#glow)"/>
+  <!-- 线框球：六边形轮廓 + 通向内核的三条棱 -->
+  <g fill="none" stroke="url(#wire)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 9 51.9 20.5V43.5L32 55 12.1 43.5V20.5Z" stroke-width="4"/>
+    <path d="M32 32V9M32 32 51.9 43.5M32 32 12.1 43.5" stroke-width="2.6" stroke-opacity="0.5"/>
+  </g>
+  <circle cx="32" cy="32" r="7.6" fill="url(#core)"/>
+  <!-- 节点：两个银色，一个绿色（在线） -->
+  <circle cx="32" cy="9" r="4.4" fill="#f4f4f1"/>
+  <circle cx="12.1" cy="43.5" r="4.4" fill="#f4f4f1"/>
+  <circle cx="51.9" cy="43.5" r="5.2" fill="#7fd6b2"/>
+</svg>

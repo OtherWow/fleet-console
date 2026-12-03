@@ -1,0 +1,1004 @@
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+/* ============ 全局视觉变量 ============
+   审美方向：近黑的中性底、银灰为主、主题色（默认香槟金）只做点缀；面板是毛玻璃，
+   重点靠小面积的发光（状态点、连线上的光点）而不是大块彩色。
+   <html data-theme> 由 App.tsx 跟随明暗模式设置，--accent 跟随主题色。 */
+:root {
+  --accent: #e6cf98;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme='dark'] {
+  --bg: #0d0e0e;
+  --stage: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(88, 90, 88, 0.2), transparent 72%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, #141515 0%, #090a0a 72%);
+  --glass: linear-gradient(160deg, rgba(52, 53, 52, 0.5), rgba(14, 15, 15, 0.7));
+  --line: rgba(228, 228, 222, 0.11);
+  --line-2: rgba(232, 232, 226, 0.2);
+  --text: #ecece9;
+  --text-2: #a5a6a1;
+  --muted: #8a8b85;
+  --faint: #5e5f5a;
+  --positive: #7fd6b2;
+  --negative: #ff7385;
+  --warning: #ecc98f;
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.35);
+  --bar-bg: rgba(14, 15, 15, 0.72);
+  --nav-active: linear-gradient(180deg, rgba(236, 236, 232, 0.14), rgba(236, 236, 232, 0.04));
+  --nav-active-ring: inset 0 0 0 1px rgba(236, 236, 232, 0.26), 0 0 22px rgba(236, 236, 232, 0.08);
+  --headline: linear-gradient(120deg, #ffffff 30%, #d6d7d3 62%, var(--accent));
+  --primary-btn: linear-gradient(135deg, #f4f4f1, #c6c7c2);
+  --primary-btn-fg: #161716;
+  --primary-btn-shadow: 0 6px 20px rgba(220, 220, 214, 0.16);
+  --primary-btn-shadow-hover: 0 6px 26px rgba(236, 236, 232, 0.3);
+}
+[data-theme='light'] {
+  --bg: #f1f2f4;
+  --stage: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 72%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, #f6f7f8 0%, #e9ebee 80%);
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+  --line: rgba(23, 23, 23, 0.09);
+  --line-2: rgba(23, 23, 23, 0.2);
+  --text: #171717;
+  --text-2: #525252;
+  --muted: #737373;
+  --faint: #a3a3a3;
+  --positive: #16a34a;
+  --negative: #dc2626;
+  --warning: #b7791f;
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 40px rgba(30, 40, 60, 0.08);
+  --bar-bg: rgba(246, 247, 248, 0.78);
+  --nav-active: linear-gradient(180deg, rgba(23, 23, 23, 0.9), rgba(23, 23, 23, 0.78));
+  --nav-active-ring: 0 6px 18px rgba(23, 23, 23, 0.16);
+  --headline: linear-gradient(120deg, #171717 35%, #525252 68%, var(--accent));
+  --primary-btn: linear-gradient(135deg, #2a2b2b, #171717);
+  --primary-btn-fg: #f4f4f1;
+  --primary-btn-shadow: 0 6px 18px rgba(23, 23, 23, 0.18);
+  --primary-btn-shadow-hover: 0 8px 24px rgba(23, 23, 23, 0.28);
+}
+
+/* ---------- 通用部件 ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: var(--glass-shadow);
+}
+.glass-hover {
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.glass-hover:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: var(--glass-shadow), 0 0 28px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+/* 小标题：字距拉开的主题色小字，后面可跟一段中性说明 */
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  color: var(--accent);
+}
+.eyebrow span {
+  margin-left: 8px;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+  color: var(--text-2);
+}
+[data-theme='light'] .eyebrow {
+  color: color-mix(in srgb, var(--accent) 70%, #171717);
+}
+/* 大标题：银白到主题色的渐变字 */
+.headline {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--headline);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* 发光圆点：颜色取 currentColor。带高光的球形内核 + 细外环 */
+.glow-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff 0 12%, currentColor 48%, color-mix(in srgb, currentColor 62%, #000) 100%);
+  box-shadow: 0 0 8px color-mix(in srgb, currentColor 55%, transparent);
+}
+.glow-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+/* 在线：外环换成缓慢扩散的声呐波纹 */
+.glow-dot.live::after {
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+  animation: dot-ping 2.8s var(--ease) infinite;
+  animation-delay: var(--d, 0s);
+}
+/* 离线 / 异常：内核明灭提醒 */
+.glow-dot.down {
+  animation: orb-twinkle 1.6s ease-in-out infinite;
+}
+.glow-dot.sm {
+  width: 6px;
+  height: 6px;
+}
+.glow-dot.sm::after {
+  inset: -3px;
+}
+@keyframes dot-ping {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* 在线状态条：每台服务器一根细竖条，颜色即状态 */
+.uptime-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 16px;
+}
+.uptime-strip > span {
+  width: 8px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(180deg, currentColor, color-mix(in srgb, currentColor 30%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, currentColor 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transform-origin: bottom;
+}
+.uptime-strip > span:hover {
+  transform: scaleY(1.18);
+  box-shadow: 0 0 16px color-mix(in srgb, currentColor 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.uptime-strip > span.down {
+  background: repeating-linear-gradient(180deg, currentColor 0 3px, transparent 3px 6px);
+  box-shadow: none;
+}
+
+/* ---------- 页头：所有页面同一种结构（小标题 / 大标题 / 说明，右侧操作按钮） ---------- */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-head-main {
+  min-width: 0;
+}
+.page-head-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.page-head .headline {
+  font-size: 28px;
+  line-height: 36px;
+}
+.page-head.hero {
+  margin-bottom: 8px;
+}
+.page-head.hero .headline {
+  font-size: 34px;
+  line-height: 44px;
+}
+.page-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 24px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+/* 表格上方的筛选行 */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* ---------- 小标签：全站只有这一种。默认中性；带颜色的都有含义 ----------
+   accent = 属于我们自己的 / 当前生效；positive / negative / warning = 好 / 坏 / 注意 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.chip.accent { --tone: var(--accent); }
+.chip.positive { --tone: var(--positive); }
+.chip.negative { --tone: var(--negative); }
+.chip.warning { --tone: var(--warning); }
+.chip.accent,
+.chip.positive,
+.chip.negative,
+.chip.warning {
+  color: color-mix(in srgb, var(--tone) 82%, var(--text));
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-color: color-mix(in srgb, var(--tone) 32%, transparent);
+}
+.chip.mono {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  font-size: 11px;
+}
+.chip.lg {
+  height: 24px;
+}
+.chip.off {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+.chip small {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* 状态文字：圆点 + 文字 */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+/* 运行方式标识：小方块，和圆形的状态点区分开 */
+.kind-mark {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+/* 等宽弱化的标识文字：IP、路径、时间、权限码 */
+.meta-mono {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* 可选中的列表行（权限页左侧）：选中态和侧边栏一致，抬一级色阶 + 细线 */
+.pick-list {
+  display: grid;
+  gap: 4px;
+}
+.pick-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.pick-row:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.pick-row.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-color: var(--line-2);
+}
+.pick-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pick-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 日志抽屉里的日志正文：占满抽屉高度，自己滚动 */
+.log-spin,
+.log-spin > .ant-spin-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.log-box {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 终端底部的常用命令栏：一排名字，放不下就换行，最多三行再滚动 */
+.cmd-bar {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.cmd-bar-title {
+  flex: none;
+  font-size: 12px;
+  line-height: 28px;
+  color: var(--muted);
+}
+.cmd-bar-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 100px;
+  overflow-y: auto;
+}
+.cmd-empty {
+  font-size: 13px;
+  line-height: 28px;
+  color: var(--muted);
+}
+.cmd-chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.cmd-chip:hover {
+  color: var(--text);
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.cmd-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 这台服务器专用的命令：用主题色描边，和全局的区分开 */
+.cmd-chip.own {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.cmd-chip.managing {
+  border-style: dashed;
+}
+/* 悬停提示里的命令原文 */
+.cmd-tip {
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+}
+.cmd-tip code {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.cmd-tip small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* ---------- 背景画布 ---------- */
+.network-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- 外壳：悬浮顶栏 + 内容 ---------- */
+.shell {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--stage), var(--bg);
+}
+.sidebar {
+  --side-w: 224px;
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: var(--side-w);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 12px 16px;
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-right: 1px solid var(--line);
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 4px;
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+}
+.sidebar-brand:hover {
+  color: var(--text);
+}
+.sidebar-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.sidebar-brand-text {
+  display: grid;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.sidebar-brand-text b {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.sidebar-brand-text small {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sidebar-nav button,
+.sidebar-user {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  flex: none;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.sidebar-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  font-size: 16px;
+}
+.sidebar-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar-label em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* 二级菜单：一级「系统管理」只负责展开收起，里面的项缩进一级 */
+.sidebar-caret {
+  align-self: center;
+  font-size: 10px;
+  color: var(--muted);
+  transition: transform 0.2s var(--ease);
+}
+.sidebar-nav button.group.open .sidebar-caret {
+  transform: rotate(180deg);
+}
+.sidebar-sub {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  flex: none;
+}
+.sidebar-sub.open {
+  display: flex;
+}
+.sidebar-nav button.child {
+  padding-left: 42px;
+  font-size: 13px;
+}
+.sidebar-nav button.child .sidebar-icon {
+  display: none;
+}
+.sidebar-nav button:hover,
+.sidebar-user:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.sidebar-nav button.active {
+  color: var(--text);
+  background: var(--nav-active);
+  box-shadow: var(--nav-active-ring);
+}
+/* 选中项左侧的发光竖条 */
+.sidebar-nav button.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.sidebar-nav button.active em {
+  color: var(--accent);
+}
+[data-theme='light'] .sidebar-nav button.active,
+[data-theme='light'] .sidebar-nav button.active em {
+  color: #f4f4f1;
+}
+.sidebar-nav button:focus-visible,
+.sidebar-user:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sidebar-foot {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  min-width: 0;
+}
+/* 宽屏时名字已经写在菜单里，不需要悬停提示 */
+.sidebar-tip {
+  display: none;
+}
+.shell-content {
+  position: absolute;
+  inset: 0 0 0 224px;
+  overflow-y: auto;
+}
+.shell-inner {
+  position: relative;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 32px 36px 64px;
+}
+/* 窄屏：侧边栏收成图标条 */
+@media (max-width: 1100px) {
+  .sidebar {
+    --side-w: 68px;
+    padding: 20px 10px 16px;
+    align-items: center;
+  }
+  .sidebar-brand { padding: 0; }
+  .sidebar-brand-text,
+  .sidebar-label,
+  .sidebar-tools > :not(.ant-switch) {
+    display: none;
+  }
+  .sidebar-tools { flex-direction: column; padding: 0; }
+  .sidebar-nav button,
+  .sidebar-user {
+    justify-content: center;
+    padding: 0;
+  }
+  .sidebar-nav button.active::before { left: -10px; }
+  /* 图标条里放不下层级：不显示分组，二级项直接作为图标排在后面 */
+  .sidebar-nav button.group { display: none; }
+  .sidebar-sub { display: flex; }
+  .sidebar-nav button.child { padding: 0; }
+  .sidebar-nav button.child .sidebar-icon { display: grid; }
+  .sidebar-tip { display: block; }
+  .shell-content { left: 68px; }
+}
+
+/* ---------- AntD 组件贴合新风格 ---------- */
+/* 浏览器自动填充：去掉 Chrome 强加的浅蓝底色，文字跟随主题色。
+   背景色无法直接覆盖，用超长 transition 让它永远过渡不到，再用内阴影兜底 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+  font: inherit;
+}
+input:autofill {
+  background-clip: text;
+}
+.ant-btn {
+  border-radius: 999px;
+}
+.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled) {
+  background: var(--primary-btn);
+  color: var(--primary-btn-fg);
+  border: 0;
+  font-weight: 600;
+  box-shadow: var(--primary-btn-shadow);
+}
+.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):hover {
+  background: var(--primary-btn);
+  color: var(--primary-btn-fg);
+  box-shadow: var(--primary-btn-shadow-hover);
+}
+/* 表格：独立出现时自己就是一块毛玻璃；放在卡片/弹窗/毛玻璃容器里时透明 */
+.ant-table-wrapper .ant-table {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+.ant-table-wrapper .ant-table-container,
+.ant-table-wrapper .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-thead > tr > td {
+  background: transparent;
+}
+.ant-table-wrapper .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+.glass .ant-table,
+.ant-card .ant-table,
+.ant-modal .ant-table {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.ant-card {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: var(--glass-shadow);
+}
+.ant-modal .ant-modal-content,
+.ant-drawer .ant-drawer-content {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* ---------- 光球（components/OrbCanvas.tsx，Canvas 绘制）---------- */
+.orb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* ---------- 总览一屏舞台（无滚动条，星图在剩余高度里居中缩放） ---------- */
+.shell-content:has(.overview-stage) {
+  overflow: hidden;
+}
+.shell-inner:has(.overview-stage) {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 28px 36px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.overview-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.overview-stage .page-head.hero {
+  flex: none;
+  margin-bottom: 0;
+}
+.overview-spin,
+.overview-spin > .ant-spin-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.overview-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.overview-body .fleet {
+  max-width: calc((100vh - 172px) * var(--fleet-ar, 2.8));
+  margin: 0 auto;
+}
+
+/* ---------- 服务器星图 ---------- */
+.fleet {
+  position: relative;
+  width: 100%;
+}
+/* 图形层在最下，光球居中，文字与点击区域在最上 */
+.fleet-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* 标签描一圈底色，背景连线不会从字中间穿过 */
+.fleet-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.fleet-svg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.fleet-node {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fleet-node circle,
+.fleet-node text {
+  transition: r 0.2s var(--ease), fill 0.2s var(--ease);
+}
+/* 节点悬停/固定信息卡 */
+.fleet-tip {
+  position: absolute;
+  z-index: 5;
+  width: 328px;
+  padding: 16px;
+  border-radius: 14px;
+  pointer-events: none;
+  /* 压在连线和光点上面，底色要比普通毛玻璃实一些才读得清 */
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-color: var(--line-2);
+  animation: tip-in 0.16s var(--ease) both;
+}
+.fleet-tip.mid {
+  top: 50%;
+  translate: 0 -50%;
+}
+.fleet-tip.pinned {
+  pointer-events: auto;
+  z-index: 8;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line-2));
+  box-shadow: var(--glass-shadow), 0 0 28px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.fleet-tip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.fleet-tip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.fleet-tip-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fleet-orb {
+  position: absolute;
+  z-index: 1;
+  width: 28%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fleet-orb .orb {
+  width: 100%;
+  height: auto;
+}
+
+@keyframes orb-twinkle {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.rise-in {
+  animation: rise-in 0.6s var(--ease) both;
+}
+
+/* ---------- 登录页（pages/Login.tsx）---------- */
+.login-root {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--stage), var(--bg);
+}
+.login-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 72px;
+  align-items: center;
+}
+.login-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.login-orb {
+  width: 300px;
+  margin: -60px 0 -60px -60px;
+}
+.login-orb .orb {
+  width: 100%;
+  height: auto;
+}
+.login-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  row-gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+.login-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.login-features .glow-dot {
+  width: 6px;
+  height: 6px;
+  color: var(--accent);
+}
+.login-panel {
+  padding: 36px 32px 32px;
+}
+
+/* 窄屏只留登录面板 */
+@media (max-width: 900px) {
+  .login-shell {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+  }
+  .login-hero {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-dot,
+  .glow-dot::after,
+  .fleet-tip,
+  .rise-in {
+    animation: none;
+  }
+}
